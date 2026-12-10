@@ -569,6 +569,7 @@ compinit -u
 #alias vi='nvim'
 alias vi='node_vi'
 alias vimdiff='nvim -d '
+alias swiftbar-refresh="open -g 'swiftbar://refreshallplugins'"
 
 # github
 alias gitst='git st'
