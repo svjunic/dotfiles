@@ -25,18 +25,19 @@ backup_and_link() {
 
 ensure_brew_package() {
   local package="$1"
+  shift
 
   if ! command -v brew >/dev/null 2>&1; then
     echo "brew not found. skip installing $package" >&2
     return 1
   fi
 
-  if brew list "$package" >/dev/null 2>&1; then
+  if brew list "$@" "$package" >/dev/null 2>&1; then
     echo "skip brew install: $package"
     return 0
   fi
 
-  brew install "$package"
+  brew install "$@" "$package"
 }
 
 ensure_claude_team_commands() {
@@ -77,6 +78,7 @@ source "$ROOT_DIR/install/worktrunk.sh"
 setup_worktrunk
 
 ensure_claude_team_commands
+ensure_brew_package swiftbar --cask
 
 if [ ! -d "$HOME/.tmux/plugins/tpm" ]; then
   git clone https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
