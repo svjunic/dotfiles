@@ -58,6 +58,26 @@ ensure_claude_team_commands() {
   npm install -g @anthropic-ai/claude-code
 }
 
+setup_swiftbar() {
+  local plugin_dir="$HOME/.config/swiftbar/plugins"
+  local test_plugin="$plugin_dir/test.1m.sh"
+  local fresh_install=false
+
+  if command -v brew >/dev/null 2>&1 && ! brew list --cask swiftbar >/dev/null 2>&1; then
+    fresh_install=true
+  fi
+  ensure_brew_package swiftbar --cask
+
+  mkdir -p "$plugin_dir"
+  if "$fresh_install" && [[ ! -e "$test_plugin" && ! -L "$test_plugin" ]]; then
+    install -m 755 "$ROOT_DIR/swiftbar/plugins/test.1m.sh" "$test_plugin"
+  fi
+
+  if ! defaults read com.ameba.SwiftBar PluginDirectory >/dev/null 2>&1; then
+    defaults write com.ameba.SwiftBar PluginDirectory -string "$plugin_dir"
+  fi
+}
+
 backup_and_link "$ROOT_DIR/.zlogin" "$HOME/.zlogin"
 backup_and_link "$ROOT_DIR/.zprofile" "$HOME/.zprofile"
 backup_and_link "$ROOT_DIR/.zbashrc" "$HOME/.zbashrc"
@@ -78,7 +98,7 @@ source "$ROOT_DIR/install/worktrunk.sh"
 setup_worktrunk
 
 ensure_claude_team_commands
-ensure_brew_package swiftbar --cask
+setup_swiftbar
 
 if [ ! -d "$HOME/.tmux/plugins/tpm" ]; then
   git clone https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
