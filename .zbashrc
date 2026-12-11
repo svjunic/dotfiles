@@ -569,7 +569,14 @@ compinit -u
 #alias vi='nvim'
 alias vi='node_vi'
 alias vimdiff='nvim -d '
-alias swiftbar-refresh="open -g 'swiftbar://refreshallplugins'"
+unalias swiftbar-refresh 2>/dev/null
+function swiftbar-refresh() {
+  if pgrep -x SwiftBar >/dev/null; then
+    open -g 'swiftbar://refreshallplugins'
+  else
+    open -g -a SwiftBar
+  fi
+}
 
 # github
 alias gitst='git st'
