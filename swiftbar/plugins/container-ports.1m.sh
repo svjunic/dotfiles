@@ -3,8 +3,45 @@
 
 export PATH="$PATH:/opt/podman/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:$HOME/.docker/bin:/Applications/Docker.app/Contents/Resources/bin"
 
+fake_dev_menu() {
+    local processes pids pid listeners
+    processes=$(/bin/ps -axww -o pid= -o command=) || return 1
+    pids=$(printf '%s\n' "$processes" | /usr/bin/awk '
+        $2 ~ /(^|\/)node$/ {
+            pid = $1
+            sub(/^[[:space:]]*[0-9]+[[:space:]]+[^[:space:]]+[[:space:]]+/, "")
+            if ($0 ~ /^([^[:space:]]*\/)?fake-dev([[:space:]]|$)/ ||
+                $0 ~ /^(.*\/)?bin\/fake-dev\.js([[:space:]]|$)/) print pid
+        }
+    ')
+    [ -n "$pids" ] || return 0
+
+    listeners=$(
+        while IFS= read -r pid; do
+            /usr/sbin/lsof -nP -a -p "$pid" -iTCP -sTCP:LISTEN -Fn
+        done <<< "$pids" |
+            /usr/bin/awk '/^n127\.0\.0\.1:[0-9]+$/ { sub(/^n127\.0\.0\.1:/, ""); print }' |
+            /usr/bin/sort -nu
+    )
+    [ -n "$listeners" ] || return 0
+
+    printf '%s\n' 'fake-dev | font=Helvetica-Bold'
+    local port url
+    while IFS= read -r port; do
+        url="http://127.0.0.1:$port"
+        printf '%s | href=%s\n' "$url" "$url"
+    done <<< "$listeners"
+    printf '%s\n' '---'
+}
+
 show_error() {
-    printf '%s\n' '| sfimage=exclamationmark.triangle tooltip="Container Ports"' '---' "$1" '---' '今すぐ更新 | refresh=true'
+    printf '%s\n' '| sfimage=exclamationmark.triangle tooltip="Container Ports"' '---' "$1" '---'
+    print_local_menu
+    printf '%s\n' '今すぐ更新 | refresh=true'
+}
+
+print_local_menu() {
+    fake_dev_menu || printf '%s\n' 'fake-dev のプロセス情報を取得できません' '---'
 }
 
 docker_containers() {
@@ -137,7 +174,6 @@ if ! menu=$(/usr/bin/perl -MJSON::PP=decode_json -e '
         $project_count += print_projects($engines{$engine}, $suffix);
     }
     print "公開ポートはありません\n---\n" unless $project_count;
-    print "今すぐ更新 | refresh=true\n";
 ' 3<<< "$podman_json" 4<<< "$docker_json"); then
     show_error 'コンテナのポート情報を解析できません'
     exit 0
@@ -150,3 +186,5 @@ else
     printf '%s\n' '| sfimage=shippingbox tooltip="Container Ports"'
 fi
 printf '%s\n' '---' "$menu"
+print_local_menu
+printf '%s\n' '今すぐ更新 | refresh=true'
