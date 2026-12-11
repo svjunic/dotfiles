@@ -60,6 +60,8 @@ ensure_claude_team_commands() {
 
 setup_swiftbar() {
   local plugin_dir="$HOME/.config/swiftbar/plugins"
+  local plugin_source="$ROOT_DIR/swiftbar/plugins"
+  local asset_dir=".data/container-ports"
   local test_plugin="$plugin_dir/test.1m.sh"
   local fresh_install=false
 
@@ -68,9 +70,11 @@ setup_swiftbar() {
   fi
   ensure_brew_package swiftbar --cask
 
-  mkdir -p "$plugin_dir"
+  mkdir -p "$plugin_dir/$asset_dir"
+  install -C -m 644 "$plugin_source/$asset_dir/podman-box@2x.png" "$plugin_dir/$asset_dir/podman-box@2x.png"
+  install -C -m 755 "$plugin_source/container-ports.1m.sh" "$plugin_dir/container-ports.1m.sh"
   if "$fresh_install" && [[ ! -e "$test_plugin" && ! -L "$test_plugin" ]]; then
-    install -m 755 "$ROOT_DIR/swiftbar/plugins/test.1m.sh" "$test_plugin"
+    install -m 755 "$plugin_source/test.1m.sh" "$test_plugin"
   fi
 
   if ! defaults read com.ameba.SwiftBar PluginDirectory >/dev/null 2>&1; then
