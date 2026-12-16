@@ -99,6 +99,11 @@ export LSCOLORS=gxfxcxdxbxegedabagacad
 # function
 #####################################################################################################
 
+# 新しいペインの初期タイトルを作業ディレクトリ名にする
+if [[ -o interactive && -n "$TMUX" && -n "$TMUX_PANE" ]]; then
+  sh "$HOME/.tmux/pane-title.sh" "$TMUX_PANE"
+fi
+
 # tmuxのpaneの背景色toggle
 function tmuxBackgroundToggle() {
   if ! command -v tmux >/dev/null 2>&1; then
