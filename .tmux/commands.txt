@@ -1,0 +1,44 @@
+Session|s|セッションを切り替え|choose-tree -sZ -O name
+Session|N|セッションを作成|new-session|command-prompt -p "Session name:" { new-session -d -s "%%" ; switch-client -t "=%1" }
+Session|$|セッション名を変更|rename-session|command-prompt -I "#S" { rename-session "%%" }
+Session|d|セッションから離れる|detach-client
+Session|(|前のセッションへ|switch-client -p
+Session|)|次のセッションへ|switch-client -n
+Session||セッションを削除（要確認）|kill-session|confirm-before -p "Kill session #S? (y/n)" { kill-session }
+Window|w|ウィンドウを選択|choose-tree -Zw
+Window|c|ウィンドウを作成|new-window
+Window|,|ウィンドウ名を変更|rename-window|command-prompt -I "#W" { rename-window "%%" }
+Window|n|次のウィンドウへ|next-window
+Window|p|前のウィンドウへ|previous-window
+Window|l|直前のウィンドウへ戻る|last-window
+Window|f|ウィンドウを検索|find-window|command-prompt -p "Find window:" { find-window -Z "%%" }
+Window|&|ウィンドウを閉じる（要確認）|kill-window|confirm-before -p "Kill window #W? (y/n)" { kill-window }
+Pane|%|ペインを左右に分割|split-window -h|split-window -h -c "#{pane_current_path}"
+Pane|"|ペインを上下に分割|split-window -v|split-window -v -c "#{pane_current_path}"
+Pane|z|ペインを最大化・解除|resize-pane -Z
+Pane|P|ペイン名を変更|select-pane -T|command-prompt -I "#{pane_title}" -p "Pane name:" { select-pane -T "%%" }
+Pane|C-g|ペイン番号を表示・選択|display-panes
+Pane|o|次のペインへ|select-pane -t :.+
+Pane|;|直前のペインへ戻る|last-pane
+Pane|!|別ウィンドウに移す|break-pane
+Pane|S-Left|前のペインと入れ替え|swap-pane -U
+Pane|S-Down|次のペインと入れ替え|swap-pane -D
+Pane|C-h|境界を左に移動|resize-pane -L 5
+Pane|C-j|境界を下に移動|resize-pane -D 5
+Pane|C-k|境界を上に移動|resize-pane -U 5
+Pane|C-l|境界を右に移動|resize-pane -R 5
+Pane|x|ペインを閉じる（要確認）|kill-pane|confirm-before -p "Kill pane #P? (y/n)" { kill-pane }
+Layout|Space|次のレイアウトへ|next-layout
+Layout|M-1|左右に均等配置|select-layout even-horizontal
+Layout|M-2|上下に均等配置|select-layout even-vertical
+Layout|M-3|上にメインペインを配置|select-layout main-horizontal
+Layout|M-4|左にメインペインを配置|select-layout main-vertical
+Layout|M-5|格子状に配置|select-layout tiled
+Layout|E|ペインのサイズを均等に調整|select-layout -E
+Copy|[|コピーモードに入る|copy-mode
+Copy|]|最新のバッファを貼り付け|paste-buffer -p
+Copy|=|バッファを選択|choose-buffer -Z
+Config||設定を再読み込み|source-file ~/.tmux.conf
+Config|?|キーバインド一覧|list-keys -N
+Config|:|コマンドを入力|command-prompt
+Config|r|画面を再描画|refresh-client

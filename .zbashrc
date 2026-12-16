@@ -324,6 +324,30 @@ _fzf_popup() {
   fzf --layout=reverse --tmux center,80%,80% "$@"
 }
 
+tm() {
+  if [ -z "${TMUX:-}" ]; then
+    echo "tm は tmux 内で実行してください。" >&2
+    return 1
+  fi
+
+  local catalog="$HOME/.tmux/commands.txt" row
+  # カテゴリ | Prefix の後のキー | 説明 | コマンド名 | 実行内容（省略時はコマンド名）
+  row=$(
+    awk -F '|' '{
+      key = $2 == "" ? "" : "Prefix " $2
+      printf "\033[36m[%-7s]\033[0m  \033[33m%-13s\033[0m  %s  \033[90m%s\033[0m\t%s\t%d\n",
+             $1, key, $3, $4, ($5 ? $5 : $4), NR
+    }' "$catalog" | _fzf_popup --ansi +m --prompt='tmux > ' \
+      --delimiter='\t' --with-nth=1 --accept-nth=3 \
+      --preview='printf "tmux %s\n" {2}' --preview-window='down,3,wrap'
+  ) || return $?
+  [ -n "$row" ] || return 0
+
+  # 検索文字列は実行せず、選択した行の定義だけを tmux に渡す。
+  awk -F '|' -v row="$row" 'NR == row { print ($5 ? $5 : $4) }' "$catalog" |
+    tmux source-file -
+}
+
 function rgf() {
   if ! command -v fzf >/dev/null 2>&1; then
     echo "fzf is not installed."

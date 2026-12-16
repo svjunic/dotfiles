@@ -23,6 +23,7 @@
 
 ## Search / selector
 
+- `tm`: tmux 内でカテゴリ・日本語の説明・英語のコマンド名を検索する。Enter で実行し、Esc でキャンセルする。削除時は確認あり。候補は [commands.txt](.tmux/commands.txt) で編集できる。
 - `agg [pattern]`: `ag -l -u --depth -1` でファイル一覧検索する
 - `_git_branch_candidates`: `fzf` 用の Git ブランチ候補一覧を返す内部関数
 - `_fzf_popup`: 共通の `fzf` 表示設定を提供する内部関数
